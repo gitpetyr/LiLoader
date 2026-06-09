@@ -1,0 +1,78 @@
+[package]
+name = "liloader"
+version = "0.1.0"
+edition = "2021"
+authors = ["Liveless Zhong <liveless@example.com>"]
+license = "MIT"
+description = "Advanced Windows shellcode loader for authorized security testing"
+keywords = ["security", "redteam", "windows", "pentesting"]
+categories = ["development-tools"]
+
+[dependencies]
+# Windows API
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_System_Threading",
+    "Win32_System_Memory",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_SystemServices",
+    "Win32_System_LibraryLoader",
+    "Win32_System_ProcessStatus",
+    "Win32_Security",
+] }
+winapi = { version = "0.3", features = ["winnt", "processthreadsapi", "memoryapi"] }
+ntapi = "0.4"
+
+# Cryptography
+aes-gcm = "0.10"
+chacha20poly1305 = "0.10"
+sha2 = "0.10"
+argon2 = "0.5"
+rand = "0.8"
+
+# Error handling
+anyhow = "1.0"
+thiserror = "1.0"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+base64 = "0.22"
+
+# CLI (optional)
+clap = { version = "4.5", features = ["derive"], optional = true }
+
+[dev-dependencies]
+hex = "0.4"
+
+[features]
+default = []
+cli = ["clap"]
+
+[profile.release]
+opt-level = "z"           # Optimize for size
+lto = true                # Enable Link Time Optimization
+codegen-units = 1         # Single codegen unit for better optimization
+panic = "abort"           # Abort on panic
+strip = true              # Strip symbols
+overflow-checks = false   # Disable overflow checks in release
+
+[profile.dev]
+opt-level = 0
+
+# Target Windows only
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_System_Threading",
+    "Win32_System_Memory",
+    "Win32_System_Diagnostics_Debug",
+] }
+
+[[example]]
+name = "basic_load"
+path = "examples/basic_load.rs"
+
+[[example]]
+name = "encrypted_load"
+path = "examples/encrypted_load.rs"
